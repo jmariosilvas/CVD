@@ -257,7 +257,7 @@ if (props.get(&apos;noRegistoPeriodoConfirmacao&apos;) == &quot;true&quot;) {
         <stringProp name="scriptLanguage">groovy</stringProp>
       </JSR223PostProcessor>
       <hashTree/>
-      <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="CHECK_DATA_DATA_FIM_BD">
+      <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="CHECK_DATA_DATA_FIM_BD" enabled="true">
         <stringProp name="cacheKey">true</stringProp>
         <stringProp name="filename"></stringProp>
         <stringProp name="parameters"></stringProp>
@@ -297,7 +297,7 @@ if (props.get(&apos;CHECKDATABD&apos;) == &quot;true&quot;) {
         <stringProp name="scriptLanguage">groovy</stringProp>
       </JSR223PostProcessor>
       <hashTree/>
-      <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="CHECK_VCD">
+      <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="CHECK_VCD" enabled="true">
         <stringProp name="cacheKey">true</stringProp>
         <stringProp name="filename"></stringProp>
         <stringProp name="parameters"></stringProp>
@@ -306,32 +306,28 @@ if (props.get(&apos;CHECKDATABD&apos;) == &quot;true&quot;) {
     prev.setResponseMessage(&quot;[FAIL] Campo: ${label} is null&quot;)
 }
 
+if (&quot;true&quot;.equals(props.get(&quot;CHECK_VCD&quot;))) {
 
+    log.warn(&quot;USANDO TESTES COMUNS CHECK_VCD&quot;)
 
-if (props.get(&apos;CHECK_VCD&apos;) {
-	log.warn(&quot;USANDO TESTES COMUNS CHECK_VCD&quot;)
-	String dataBancoDias = vars.get(&quot;DIAS_1&quot;)
-	String dataBancoValor = vars.get(&quot;VALOR_1&quot;)
-	
-	log.warn(&quot;&quot;&quot;
-	DIA:...........: ${dataBancoDias}
-	VALOR:.........: ${dataBancoValor}
-	&quot;&quot;&quot;)
-	
-	if(dataBancoDias == null) 
-	{
-		erroMessageNull(&quot;DIAS&quot;)
-		
-	}
-	if(dataBancoValor == null) 
-	{
-		erroMessageNull(&quot;VALOR&quot;)
-		
-	}
-     props.put(&quot;CHECK_VCD&quot;,&quot;false&quot;)
+    String dataBancoDias = vars.get(&quot;DIAS_1&quot;)
+    String dataBancoValor = vars.get(&quot;VALOR_1&quot;)
 
-}
-</stringProp>
+    log.warn(&quot;&quot;&quot;
+DIA:...........: ${dataBancoDias}
+VALOR:.........: ${dataBancoValor}
+&quot;&quot;&quot;)
+
+    if (dataBancoDias == null) {
+        erroMessageNull(&quot;DIAS&quot;)
+    }
+
+    if (dataBancoValor == null) {
+        erroMessageNull(&quot;VALOR&quot;)
+    }
+
+    props.put(&quot;CHECK_VCD&quot;, &quot;false&quot;)
+}</stringProp>
         <stringProp name="scriptLanguage">groovy</stringProp>
       </JSR223PostProcessor>
       <hashTree/>
@@ -432,42 +428,6 @@ if (sampler instanceof HTTPSamplerProxy ) {
 	def numero = ([primeiro] + resto).join(&quot;&quot;)
 	vars.put(&quot;nissPSRandom&quot;, numero)
 
-}</stringProp>
-      </JSR223PreProcessor>
-      <hashTree/>
-      <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="catchLabelAcertov2" enabled="false">
-        <stringProp name="scriptLanguage">groovy</stringProp>
-        <stringProp name="parameters"></stringProp>
-        <stringProp name="filename"></stringProp>
-        <stringProp name="cacheKey">true</stringProp>
-        <stringProp name="script">import groovy.json.JsonSlurper
-import org.apache.jmeter.protocol.http.sampler.HTTPSamplerProxy
-
-def sampler = ctx.getCurrentSampler()
-
-if (sampler instanceof HTTPSamplerProxy) {
-
-    def body = sampler.getArguments()?.getArgumentCount() &gt; 0 
-        ? sampler.getArguments().getArgument(0).getValue() 
-        : null
-
-    if (!body) {
-        log.info(&quot;Sem body (GET ou vazio)&quot;)
-        vars.put(&quot;valorDoCampoAcerto&quot;, &quot;NAO_ENCONTRADO&quot;)
-        return
-    }
-
-    try {
-        def json = new JsonSlurper().parseText(body)
-        def acerto = json?.valores?.getAt(0)?.acerto
-
-        vars.put(&quot;valorDoCampoAcerto&quot;, acerto ?: &quot;NAO_ENCONTRADO&quot;)
-        log.info(&quot;acerto: ${vars.get(&quot;valorDoCampoAcerto&quot;)}&quot;)
-
-    } catch (Exception e) {
-        log.info(&quot;JSON inválido&quot;)
-        vars.put(&quot;valorDoCampoAcerto&quot;, &quot;ERRO_PARSE&quot;)
-    }
 }</stringProp>
       </JSR223PreProcessor>
       <hashTree/>
@@ -798,7 +758,7 @@ prev.setResponseMessage(msg)
         </elementProp>
       </ThreadGroup>
       <hashTree>
-        <Arguments guiclass="ArgumentsPanel" testclass="Arguments" testname=".ENV">
+        <Arguments guiclass="ArgumentsPanel" testclass="Arguments" testname=".ENV" enabled="true">
           <collectionProp name="Arguments.arguments">
             <elementProp name="BASE_URL" elementType="Argument">
               <stringProp name="Argument.name">BASE_URL</stringProp>
@@ -876,17 +836,7 @@ prev.setResponseMessage(msg)
       &quot;dias&quot;: 15,&#xd;
       &quot;valor&quot;: 1.3,&#xd;
       &quot;acerto&quot;: &quot;SIM&quot;&#xd;
-    },&#xd;
-        {&#xd;
-      &quot;nissTrabalhador&quot;: 11910062862,&#xd;
-      &quot;anoMes&quot;: &quot;202601&quot;,&#xd;
-      &quot;tipoQualificacao&quot;: &quot;MOE&quot;,&#xd;
-      &quot;naturezaRemuneracao&quot;: &quot;B&quot;,&#xd;
-      &quot;dias&quot;: 15,&#xd;
-      &quot;valor&quot;: 1.3,&#xd;
-      &quot;acerto&quot;: &quot;SIM&quot;&#xd;
     }&#xd;
-    &#xd;
   ]&#xd;
 }</stringProp>
                   <stringProp name="Argument.metadata">=</stringProp>
@@ -912,7 +862,7 @@ prev.setResponseMessage(msg)
               </collectionProp>
             </HeaderManager>
             <hashTree/>
-            <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="saveName" enabled="true">
+            <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="saveName">
               <stringProp name="scriptLanguage">groovy</stringProp>
               <stringProp name="parameters"></stringProp>
               <stringProp name="filename"></stringProp>
@@ -947,36 +897,49 @@ WHERE e.comprovativo_entrega = &apos;${comprovativoEntrega}&apos;</stringProp>
             <stringProp name="variableNames">ID_ENTIDADE_COMUNICADA, NISS_EE, NISS_EE_ENTREGA, COMPROVATIVO_ENTREGA, ID_VALOR_COMUNICADO_DIFERENCA, NISS_PS, TIPO_QLF, ANO_MES, DIAS, VALOR, NATUREZA_REMUNERACAO, TEMA, DATA_PROCESSAMENTO, NUMERO_PEDIDO_FORA_PRAZO, TEMA_HISTORICO_MENSAL</stringProp>
           </JDBCSampler>
           <hashTree>
-            <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="hasData">
+            <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="Validando_valor_do_request_bd">
               <stringProp name="scriptLanguage">groovy</stringProp>
               <stringProp name="parameters"></stringProp>
               <stringProp name="filename"></stringProp>
               <stringProp name="cacheKey">true</stringProp>
               <stringProp name="script">def hasCount = vars.get(&quot;ID_ENTIDADE_COMUNICADA_#&quot;)?.trim()?.toInteger() ?: 0
+def dias = vars.get(&quot;DIAS_1&quot;)?.trim()?.toInteger() ?: 0
+def valor = vars.get(&quot;VALOR_1&quot;)?.trim()?.toString() ?: 0
+def anoMes = vars.get(&quot;ANO_MES_1&quot;)?.trim()?.toString() ?: 0
+def naturezaRemuneracao = vars.get(&quot;NATUREZA_REMUNERACAO_1&quot;)?.trim()?.toString() ?: 0
 def ok = (hasCount &gt;= 1)
 
 def soma(a, b) {
     return a + b
 }
 
-
-
 if(ok){
-	if(DIAS_1 != 15){
+	if(dias != 15){
 		prev.setSuccessful(false);
 	}
-	if(VALOR_1 != 15){
+	if(valor != &quot;1.3&quot;){
 		prev.setSuccessful(false);
 	}
+	if(anoMes != &quot;202601&quot;){
+		prev.setSuccessful(false);
+	}
+	if(anoMes != &quot;B&quot;){
+		prev.setSuccessful(false);
+	}
+	else
+	{
+		log.info(&quot;Testes passaram.&quot;)
+	}
+		
 
 }</stringProp>
             </JSR223PostProcessor>
             <hashTree/>
-            <ConstantTimer guiclass="ConstantTimerGui" testclass="ConstantTimer" testname="Temporizador Constante" enabled="true">
-              <stringProp name="ConstantTimer.delay">3000</stringProp>
+            <ConstantTimer guiclass="ConstantTimerGui" testclass="ConstantTimer" testname="Temporizador Constante">
+              <stringProp name="ConstantTimer.delay">${wait}</stringProp>
             </ConstantTimer>
             <hashTree/>
-            <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="SET_VALIDE_COMMON">
+            <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="SET_VALIDE_COMMON" enabled="true">
               <stringProp name="scriptLanguage">groovy</stringProp>
               <stringProp name="parameters"></stringProp>
               <stringProp name="filename"></stringProp>
