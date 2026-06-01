@@ -297,7 +297,7 @@ if (props.get(&apos;CHECKDATABD&apos;) == &quot;true&quot;) {
         <stringProp name="scriptLanguage">groovy</stringProp>
       </JSR223PostProcessor>
       <hashTree/>
-      <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="CHECK_VCD" enabled="true">
+      <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="CHECK_VCD">
         <stringProp name="cacheKey">true</stringProp>
         <stringProp name="filename"></stringProp>
         <stringProp name="parameters"></stringProp>
@@ -313,10 +313,6 @@ if (&quot;true&quot;.equals(props.get(&quot;CHECK_VCD&quot;))) {
     String dataBancoDias = vars.get(&quot;DIAS_1&quot;)
     String dataBancoValor = vars.get(&quot;VALOR_1&quot;)
 
-    log.warn(&quot;&quot;&quot;
-DIA:...........: ${dataBancoDias}
-VALOR:.........: ${dataBancoValor}
-&quot;&quot;&quot;)
 
     if (dataBancoDias == null) {
         erroMessageNull(&quot;DIAS&quot;)
@@ -350,7 +346,7 @@ VALOR:.........: ${dataBancoValor}
         <stringProp name="username">ADA_JMS</stringProp>
       </JDBCDataSource>
       <hashTree/>
-      <Arguments guiclass="ArgumentsPanel" testclass="Arguments" testname="Messages" enabled="true">
+      <Arguments guiclass="ArgumentsPanel" testclass="Arguments" testname="Messages">
         <collectionProp name="Arguments.arguments">
           <elementProp name="confirmacaoEfetuadaSucesso" elementType="Argument">
             <stringProp name="Argument.name">confirmacaoEfetuadaSucesso</stringProp>
@@ -747,7 +743,7 @@ prev.setResponseMessage(msg)
           </hashTree>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="ORQUESTRADOR_EEAO-O158">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="ORQUESTRADOR_EEAO-O158" enabled="true">
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">60</intProp>
         <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
@@ -780,6 +776,11 @@ prev.setResponseMessage(msg)
               <stringProp name="Argument.value">10010251768</stringProp>
               <stringProp name="Argument.metadata">=</stringProp>
             </elementProp>
+            <elementProp name="wait" elementType="Argument">
+              <stringProp name="Argument.name">wait</stringProp>
+              <stringProp name="Argument.value">500</stringProp>
+              <stringProp name="Argument.metadata">=</stringProp>
+            </elementProp>
           </collectionProp>
         </Arguments>
         <hashTree/>
@@ -808,7 +809,7 @@ prev.setResponseMessage(msg)
           </RegexExtractor>
           <hashTree/>
         </hashTree>
-        <TransactionController guiclass="TransactionControllerGui" testclass="TransactionController" testname="1_158" enabled="true">
+        <TransactionController guiclass="TransactionControllerGui" testclass="TransactionController" testname="1_VCD_158" enabled="false">
           <boolProp name="TransactionController.parent">true</boolProp>
           <boolProp name="TransactionController.includeTimers">false</boolProp>
         </TransactionController>
@@ -862,7 +863,7 @@ prev.setResponseMessage(msg)
               </collectionProp>
             </HeaderManager>
             <hashTree/>
-            <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="saveName">
+            <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="saveName" enabled="true">
               <stringProp name="scriptLanguage">groovy</stringProp>
               <stringProp name="parameters"></stringProp>
               <stringProp name="filename"></stringProp>
@@ -879,7 +880,7 @@ prev.setResponseMessage(msg)
             </JSONPostProcessor>
             <hashTree/>
           </hashTree>
-          <JDBCSampler guiclass="TestBeanGUI" testclass="JDBCSampler" testname="EEAOC.entidade_COMUNICADA | EEAOC.VALOR_COMUNICADO_DIFERENCA">
+          <JDBCSampler guiclass="TestBeanGUI" testclass="JDBCSampler" testname="EEAOC.entidade_COMUNICADA | EEAOC.VALOR_COMUNICADO_DIFERENCA" enabled="true">
             <stringProp name="dataSource">PRE_IDQ</stringProp>
             <stringProp name="query">SELECT e.ID_ENTIDADE_COMUNICADA, e.NISS_EE, e.NISS_EE_ENTREGA, e.COMPROVATIVO_ENTREGA, 
 v.ID_VALOR_COMUNICADO_DIFERENCA, v.NISS_PS, v.TIPO_QLF, v.ANO_MES, v.DIAS, v.VALOR, v.NATUREZA_REMUNERACAO, v.TEMA, v.DATA_PROCESSAMENTO, v.NUMERO_PEDIDO_FORA_PRAZO, v.TEMA_HISTORICO_MENSAL
@@ -909,11 +910,25 @@ def anoMes = vars.get(&quot;ANO_MES_1&quot;)?.trim()?.toString() ?: 0
 def naturezaRemuneracao = vars.get(&quot;NATUREZA_REMUNERACAO_1&quot;)?.trim()?.toString() ?: 0
 def ok = (hasCount &gt;= 1)
 
+def erroMessageNull(campo, esp, ret) {
+    prev.setSuccessful(false)
+    prev.setResponseMessage(&quot;[FAIL] O valor do campo: ${campo} em VCD diferente do esperado.&quot;)
+    log.error(&quot;&quot;&quot;
+CAMPO:...........: ${campo}    
+ESPERADO:...........: ${esp}
+RETORNADO:.........: ${ret}
+&quot;&quot;&quot;)
+}
+
+
 def soma(a, b) {
     return a + b
 }
 
 if(ok){
+	if(hasCount != 1){
+	erroMessageNull(&quot;Nº registis&quot;, &quot;1&quot;, hasCount);
+	}
 	if(dias != 15){
 		prev.setSuccessful(false);
 	}
@@ -923,7 +938,171 @@ if(ok){
 	if(anoMes != &quot;202601&quot;){
 		prev.setSuccessful(false);
 	}
-	if(anoMes != &quot;B&quot;){
+	if(naturezaRemuneracao != &quot;B&quot;){
+		prev.setSuccessful(false);
+	}
+	else
+	{
+		log.info(&quot;Testes passaram.&quot;)
+	}
+		
+
+}</stringProp>
+            </JSR223PostProcessor>
+            <hashTree/>
+            <ConstantTimer guiclass="ConstantTimerGui" testclass="ConstantTimer" testname="Temporizador Constante" enabled="true">
+              <stringProp name="ConstantTimer.delay">${wait}</stringProp>
+            </ConstantTimer>
+            <hashTree/>
+            <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="SET_VALIDE_COMMON" enabled="true">
+              <stringProp name="scriptLanguage">groovy</stringProp>
+              <stringProp name="parameters"></stringProp>
+              <stringProp name="filename"></stringProp>
+              <stringProp name="cacheKey">true</stringProp>
+              <stringProp name="script">     props.put(&quot;CHECK_VCD&quot;,&quot;true&quot;)</stringProp>
+            </JSR223PreProcessor>
+            <hashTree/>
+          </hashTree>
+        </hashTree>
+        <TransactionController guiclass="TransactionControllerGui" testclass="TransactionController" testname="2_VCD_158">
+          <boolProp name="TransactionController.parent">true</boolProp>
+          <boolProp name="TransactionController.includeTimers">false</boolProp>
+        </TransactionController>
+        <hashTree>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="EEAOC-158">
+            <stringProp name="HTTPSampler.domain">${BASE_URL}</stringProp>
+            <stringProp name="HTTPSampler.port">443</stringProp>
+            <stringProp name="HTTPSampler.protocol">https</stringProp>
+            <stringProp name="HTTPSampler.path">${path}/${NISS}</stringProp>
+            <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+            <stringProp name="HTTPSampler.method">POST</stringProp>
+            <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+            <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+              <collectionProp name="Arguments.arguments">
+                <elementProp name="" elementType="HTTPArgument">
+                  <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                  <stringProp name="Argument.value">{&#xd;
+  &quot;valores&quot;: [&#xd;
+    {&#xd;
+      &quot;nissTrabalhador&quot;: 11910062861,&#xd;
+      &quot;anoMes&quot;: &quot;202601&quot;,&#xd;
+      &quot;tipoQualificacao&quot;: &quot;MOE&quot;,&#xd;
+      &quot;naturezaRemuneracao&quot;: &quot;B&quot;,&#xd;
+      &quot;dias&quot;: 15,&#xd;
+      &quot;valor&quot;: 1.3,&#xd;
+      &quot;acerto&quot;: &quot;SIM&quot;&#xd;
+    },&#xd;
+        {&#xd;
+      &quot;nissTrabalhador&quot;: 11910062861,&#xd;
+      &quot;anoMes&quot;: &quot;202601&quot;,&#xd;
+      &quot;tipoQualificacao&quot;: &quot;MOE&quot;,&#xd;
+      &quot;naturezaRemuneracao&quot;: &quot;B&quot;,&#xd;
+      &quot;dias&quot;: 10,&#xd;
+      &quot;valor&quot;: 0.3,&#xd;
+      &quot;acerto&quot;: &quot;SIM&quot;&#xd;
+    }&#xd;
+  ]&#xd;
+}</stringProp>
+                  <stringProp name="Argument.metadata">=</stringProp>
+                </elementProp>
+              </collectionProp>
+            </elementProp>
+          </HTTPSamplerProxy>
+          <hashTree>
+            <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="header Manager" enabled="true">
+              <collectionProp name="HeaderManager.headers">
+                <elementProp name="" elementType="Header">
+                  <stringProp name="Header.name">accept</stringProp>
+                  <stringProp name="Header.value">application/json</stringProp>
+                </elementProp>
+                <elementProp name="" elementType="Header">
+                  <stringProp name="Header.name">Content-Type</stringProp>
+                  <stringProp name="Header.value">application/json</stringProp>
+                </elementProp>
+                <elementProp name="" elementType="Header">
+                  <stringProp name="Header.name">Authorization</stringProp>
+                  <stringProp name="Header.value">Basic MTAwMTAyNTE3Njg6VGVzdGVzcG9ydG8hMQ==</stringProp>
+                </elementProp>
+              </collectionProp>
+            </HeaderManager>
+            <hashTree/>
+            <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="saveName" enabled="true">
+              <stringProp name="scriptLanguage">groovy</stringProp>
+              <stringProp name="parameters"></stringProp>
+              <stringProp name="filename"></stringProp>
+              <stringProp name="cacheKey">true</stringProp>
+              <stringProp name="script">vars.put(&quot;CT&quot;, &quot;${__samplerName()}&quot;)</stringProp>
+            </JSR223PostProcessor>
+            <hashTree/>
+            <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="comprovativoEntrega" enabled="true">
+              <stringProp name="JSONPostProcessor.referenceNames">comprovativoEntrega</stringProp>
+              <stringProp name="JSONPostProcessor.jsonPathExprs">$.comprovativoEntrega</stringProp>
+              <stringProp name="JSONPostProcessor.match_numbers"></stringProp>
+              <stringProp name="Sample.scope">all</stringProp>
+              <stringProp name="JSONPostProcessor.defaultValues">NOT_FOUND</stringProp>
+            </JSONPostProcessor>
+            <hashTree/>
+          </hashTree>
+          <JDBCSampler guiclass="TestBeanGUI" testclass="JDBCSampler" testname="EEAOC.entidade_COMUNICADA | EEAOC.VALOR_COMUNICADO_DIFERENCA" enabled="true">
+            <stringProp name="dataSource">PRE_IDQ</stringProp>
+            <stringProp name="query">SELECT e.ID_ENTIDADE_COMUNICADA, e.NISS_EE, e.NISS_EE_ENTREGA, e.COMPROVATIVO_ENTREGA, 
+v.ID_VALOR_COMUNICADO_DIFERENCA, v.NISS_PS, v.TIPO_QLF, v.ANO_MES, v.DIAS, v.VALOR, v.NATUREZA_REMUNERACAO, v.TEMA, v.DATA_PROCESSAMENTO, v.NUMERO_PEDIDO_FORA_PRAZO, v.TEMA_HISTORICO_MENSAL
+FROM EEAOC.entidade_COMUNICADA e
+INNER JOIN EEAOC.VALOR_COMUNICADO_DIFERENCA v
+    ON e.id_entidade_comunicada = v.id_entidade_comunicada
+WHERE e.comprovativo_entrega = &apos;${comprovativoEntrega}&apos;</stringProp>
+            <stringProp name="queryArguments"></stringProp>
+            <stringProp name="queryArgumentsTypes"></stringProp>
+            <stringProp name="queryTimeout"></stringProp>
+            <stringProp name="queryType">Select Statement</stringProp>
+            <stringProp name="resultSetHandler">Store as String</stringProp>
+            <stringProp name="resultSetMaxRows"></stringProp>
+            <stringProp name="resultVariable"></stringProp>
+            <stringProp name="variableNames">ID_ENTIDADE_COMUNICADA, NISS_EE, NISS_EE_ENTREGA, COMPROVATIVO_ENTREGA, ID_VALOR_COMUNICADO_DIFERENCA, NISS_PS, TIPO_QLF, ANO_MES, DIAS, VALOR, NATUREZA_REMUNERACAO, TEMA, DATA_PROCESSAMENTO, NUMERO_PEDIDO_FORA_PRAZO, TEMA_HISTORICO_MENSAL</stringProp>
+          </JDBCSampler>
+          <hashTree>
+            <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="Validando_valor_do_request_bd">
+              <stringProp name="scriptLanguage">groovy</stringProp>
+              <stringProp name="parameters"></stringProp>
+              <stringProp name="filename"></stringProp>
+              <stringProp name="cacheKey">true</stringProp>
+              <stringProp name="script">def hasCount = vars.get(&quot;ID_ENTIDADE_COMUNICADA_#&quot;)?.trim()?.toInteger() ?: 0
+def dias = vars.get(&quot;DIAS_1&quot;)?.trim()?.toInteger() ?: 0
+def valor = vars.get(&quot;VALOR_1&quot;)?.trim()?.toString() ?: 0
+def anoMes = vars.get(&quot;ANO_MES_1&quot;)?.trim()?.toString() ?: 0
+def naturezaRemuneracao = vars.get(&quot;NATUREZA_REMUNERACAO_1&quot;)?.trim()?.toString() ?: 0
+def ok = (hasCount &gt;= 1)
+
+def erroMessageNull(campo, esp, ret) {
+    prev.setSuccessful(false)
+    prev.setResponseMessage(&quot;[FAIL] O valor do campo: ${campo} em VCD diferente do esperado.&quot;)
+    log.error(&quot;&quot;&quot;
+CAMPO:...........: ${campo}    
+ESPERADO:...........: ${esp}
+RETORNADO:.........: ${ret}
+&quot;&quot;&quot;)
+}
+
+
+def soma(a, b) {
+    return a + b
+}
+
+if(ok){
+	if(hasCount != 2){
+	erroMessageNull(&quot;Nº registis&quot;, &quot;2&quot;, hasCount);
+	}
+	if(dias != 15){
+		prev.setSuccessful(false);
+	}
+	if(valor != &quot;1.3&quot;){
+		prev.setSuccessful(false);
+	}
+	if(anoMes != &quot;202601&quot;){
+		prev.setSuccessful(false);
+	}
+	if(naturezaRemuneracao != &quot;B&quot;){
 		prev.setSuccessful(false);
 	}
 	else
